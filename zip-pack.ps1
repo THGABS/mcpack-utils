@@ -1,12 +1,12 @@
-# Zip your Minecraft pack
+# Zip a Minecraft pack
 param (
   [Parameter(Position=0)]
-  [string]$packDir = (Get-Location).Path,
+  [string]$PackDir = (Get-Location).Path,
 
   [Parameter(Position=1)]
-  [string]$outputDir = $packDir,
+  [string]$OutputDir = $PackDir,
 
-  [string]$packName = (Split-Path -Path $packDir -Leaf)
+  [string]$PackName = (Split-Path -Path $PackDir -Leaf)
 )
 
 function Test-File {
@@ -14,15 +14,14 @@ function Test-File {
     [Parameter(Position=0)]
     [string]$filename,
     
-    [string]$dir = $packDir
+    [string]$dir = $PackDir
   )
   Join-Path -Path $dir -ChildPath $filename | Test-Path -PathType Leaf
 }
 
 $OutputEncoding = [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$initDir = (Get-Location).Path
 
-# Decide the edition that your pack is for
+# Decide the edition of your pack
 # Default
 $extName = "zip"
 $toZip = "*"
@@ -35,8 +34,13 @@ elseif (Test-File manifest.json) {
   $extName = "mcpack"
   $toZip = "@$PSScriptRoot/listfile/bedrock.txt"
 }
+# Not a pack
+else {
+  Read-Host -Prompt "This directory seems not to be a valid pack. Press Enter if you still want to zip it"
+}
 
-$zipFile = Join-Path -Path $outputDir -ChildPath "$packName.$extName"
-Set-Location $packDir
+$initDir = (Get-Location).Path
+$zipFile = Join-Path -Path $OutputDir -ChildPath "$PackName.$extName"
+Set-Location $PackDir
 7z a -tzip $zipFile $toZip -r -mx9 -uq0
 Set-Location $initDir
